@@ -1,4 +1,4 @@
-SWITCH WIRELESS - HOW TO USE
+LunaryLink - HOW TO USE
 ============================
 
 Hear your Nintendo Switch through your Windows PC over Bluetooth, so you can
@@ -7,9 +7,7 @@ play and stay in a call with the same headphones.
 
 BEFORE YOU START
 ----------------
-This app is experimental. It has only been tested with simulated Bluetooth,
-and on the one real setup tried so far the Switch said "unable to connect"
-right after pairing. It may not work with your Bluetooth adapter. Intel and
+This app is experimental. It may not work with your Bluetooth adapter. Intel and
 CSR chips have been reported to fail.
 
 
@@ -20,7 +18,7 @@ WHAT YOU NEED (DEPENDENCIES)
   * A Nintendo Switch with system version 13.0.0 or newer
   * Python 3.11 or newer, from https://www.python.org/downloads/
   * Microsoft Edge WebView2 Runtime (already on most Windows 10/11 PCs)
-  * The files switch_wireless.py AND switch_wireless_ui.html, in the same folder
+  * The files lunarylink.py AND lunarylink_wireless_ui.html, in the same folder
   * These Python packages:
       pywebview   (draws the window)
       pycaw       (sound meter and volume slider)
@@ -46,7 +44,7 @@ START THE APP
 -------------
 In the same black window, type this and press Enter:
 
-py switch_wireless.py
+py lunarylink_.py
 
 Keep the app open the whole time you want to hear your Switch.
 

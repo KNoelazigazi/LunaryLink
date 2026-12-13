@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LunaryLink</title>
+<style>
+  :root { --teal:#2ec5d8; --text:#eef2f4; --muted:#a3adb5; --card:#2a3036; --line:#465059; --green:#4fd18b; --amber:#e8b44c; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#1f2429; }
+  body { font-family:"Segoe UI","Open Sans","Noto Sans",sans-serif; color:var(--text); user-select:none; }
+  #stage { position:absolute; left:50%; top:50%; width:1024px; height:671px; transform-origin:center; }
+  .a { position:absolute; white-space:nowrap; }
+  svg { display:block; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .mid { display:flex; align-items:center; }
+  .card { position:absolute; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px #0004; }
+  button { position:absolute; display:flex; align-items:center; justify-content:center; gap:10px; font:inherit; font-size:17px;
+           color:var(--text); background:#2c3238; border:1px solid #525c65; border-radius:8px; cursor:pointer; white-space:nowrap; }
+  button:hover { filter:brightness(1.18); }
+  button:focus-visible, select:focus-visible + .focus { outline:2px solid var(--teal); outline-offset:2px; }
+
+  header { position:absolute; left:0; top:0; width:1024px; height:85px; background:#252a2f; border-bottom:1px solid #454d54; }
+  #pill { right:25px; top:27px; height:30px; padding:0 12px; border-radius:15px; border:1px solid; font-size:14px; }
+  #pill.connected { color:var(--green); border-color:#2c8a5a; background:#173a2b; }
+  #pill.waiting { color:var(--amber); border-color:#8a6d2c; background:#3a3117; }
+  #pill.idle { color:var(--muted); border-color:#59636c; background:#2b3137; }
+
+  #primary { left:535px; top:254px; width:147px; height:45px; }
+  #primary.teal { background:linear-gradient(#2aa9bb,#1f8d9e); border-color:#4fd8ea; box-shadow:0 0 16px #2ec5d866; }
+  #refresh { left:697px; top:254px; width:125px; height:45px; }
+  #toggle { left:836px; top:254px; width:154px; height:45px; }
+  #toggle.stop { background:#3a2328; border-color:#b23b42; }
+  #toggle.stop svg { color:#ff6b6b; }
+  #toggle.go { background:#1d3b2c; border-color:#2c8a5a; }
+
+  .dot { width:10px; height:10px; border-radius:50%; background:#77818a; margin-right:8px; }
+  .connected .dot { background:var(--green); } .waiting .dot { background:var(--amber); }
+  select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:15px; }
+  option { background:var(--card); color:var(--text); }
+  .focus { position:absolute; inset:-1px; border-radius:10px; pointer-events:none; }
+
+  #message { left:91px; top:338px; width:535px; height:65px; white-space:normal; font-size:18px; line-height:1.3; }
+  #message.long { font-size:14px; }
+  input[type=range] { position:absolute; left:823px; top:360px; width:147px; height:20px; appearance:none; background:transparent; cursor:pointer; --v:50%; }
+  input[type=range]::-webkit-slider-runnable-track { height:6px; border-radius:3px; background:linear-gradient(90deg,var(--teal) var(--v),#555f68 var(--v)); }
+  input[type=range]::-webkit-slider-thumb { appearance:none; width:16px; height:16px; margin-top:-5px; border-radius:50%; background:var(--teal); box-shadow:0 0 8px #2ec5d899; }
+  input[type=range]:disabled { opacity:.35; cursor:default; }
+  .caption { font-size:10px; color:#77828b; top:386px; text-align:center; }
+
+  #guide { left:34px; top:427px; width:956px; height:121px; }
+  #guide.closed { height:62px; }
+  #guide.closed .step { display:none; }
+  #chevron { left:932px; top:443px; width:32px; height:30px; background:none; border:0; color:var(--muted); }
+  #guide.closed ~ #chevron { transform:rotate(180deg); }
+  .step { position:absolute; top:56px; height:45px; }
+  .num { width:45px; height:45px; border-radius:50%; background:#363e46; border:1px solid #515b64; display:flex; align-items:center; justify-content:center;
+         font-size:18px; font-weight:600; color:var(--teal); }
+  .step p { position:absolute; left:58px; top:-1px; width:232px; font-size:15.5px; line-height:21px; }
+
+  footer { position:absolute; left:0; top:631px; width:1024px; height:40px; background:#2a2f34; border-top:1px solid #454d54;
+           display:flex; align-items:center; justify-content:center; font-size:13.5px; color:#9aa3ab; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="unlink" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18M15 4l1-2M20 9l2-1M9 20l-1 2M4 15l-2 1"/></symbol>
+</svg>
+
+<div id="stage">
+  <header></header>
+  <svg class="a" style="left:25px;top:24px;color:var(--teal);stroke-width:3.6" width="40" height="34" viewBox="0 0 40 34">
+    <path d="M3 12a24 24 0 0 1 34 0M9 19a15.5 15.5 0 0 1 22 0M15 25.5a7 7 0 0 1 10 0"/><circle cx="20" cy="31" r="2" fill="currentColor"/></svg>
+  <div class="a" style="left:77px;top:15px;font-size:24px;font-weight:600;line-height:34px">LunaryLink</div>
+  <div class="a" style="left:77px;top:46px;font-size:13px;color:var(--muted)">Unofficial Open-Source Tool &bull; Alpha v0.5</div>
+  <svg class="a" style="left:386px;top:31px;color:var(--teal)" width="26" height="22" viewBox="0 0 26 22" stroke-width="2.4"><path d="M1 11h5l4-9 6 18 4-9h5"/></svg>
+  <div class="a mid" id="name" style="left:422px;top:27px;height:30px;font-size:19px;font-weight:600"></div>
+  <div class="a mid idle" id="pill">DISCONNECTED</div>
+
+  <!-- console, link and PC illustration -->
+  <svg class="a" style="left:283px;top:122px;stroke:none" width="460" height="84" viewBox="0 0 460 84">
+    <rect x="4" y="9" width="137" height="65" rx="17" fill="#8b949c"/>
+    <rect x="35" y="16" width="75" height="51" rx="3" fill="#2b3238"/><path d="M39 20h56L39 58z" fill="#ffffff12"/>
+    <path d="M16 33h7v-7h5v7h7v5h-7v7h-5v-7h-7z" fill="#343b42"/>
+    <g fill="#343b42"><circle cx="125" cy="28" r="4"/><circle cx="117" cy="38" r="4"/><circle cx="133" cy="38" r="4"/><circle cx="125" cy="48" r="4"/></g>
+    <g stroke="#2ec5d8" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M146 41h34M278 41h34" opacity=".75"/>
+      <path d="M192 18q-15 23 0 46M202 27q-9 14 0 28M266 18q15 23 0 46M256 27q9 14 0 28"/>
+      <path d="M221 31l17 19-9 9V23l9 9-17 19"/>
+    </g>
+    <rect x="325" y="12" width="31" height="66" rx="4" fill="#8b949c"/><path d="M331 22h19M331 31h19" stroke="#343b42" stroke-width="3"/>
+    <rect x="355" y="4" width="87" height="59" rx="4" fill="#9aa3ab"/><rect x="360" y="9" width="77" height="46" fill="#2b3238"/><path d="M364 12h55l-55 38z" fill="#ffffff12"/>
+    <path d="M388 63h21l4 14h-29z" fill="#737d86"/><path d="M376 77h45" stroke="#9aa3ab" stroke-width="4"/>
+    <path d="M421 66v-9a18 18 0 0 1 36 0v9" stroke="#c3cad0" stroke-width="5" fill="none"/>
+    <rect x="416" y="59" width="11" height="21" rx="5" fill="#c3cad0"/><rect x="451" y="59" width="11" height="21" rx="5" fill="#c3cad0"/>
+  </svg>
+
+  <!-- device picker -->
+  <div class="card" style="left:34px;top:239px;width:474px;height:76px"></div>
+  <svg class="a" style="left:53px;top:261px;color:#c3cad0;stroke:none" width="44" height="30" viewBox="0 0 44 30">
+    <path fill="currentColor" d="M12 2h20c7 0 11 9 11 18 0 5-2 8-5 8-4 0-6-6-9-6H15c-3 0-5 6-9 6-3 0-5-3-5-8C1 11 5 2 12 2z"/>
+    <path d="M9 12h9M13.500 7.500v9" stroke="#2a3036" stroke-width="3"/><circle cx="29" cy="14" r="2.500" fill="#2a3036"/><circle cx="35" cy="10" r="2.500" fill="#2a3036"/></svg>
+  <div class="a" style="left:110px;top:252px;width:356px;overflow:hidden;text-overflow:ellipsis;font-size:14.5px;color:#c6ced4">Select Connected Device: <b id="device" style="color:var(--text)">None paired</b></div>
+  <div class="a mid idle" id="link" style="left:110px;top:281px;font-size:14px;color:var(--muted)"><span class="dot"></span><span id="linktext">Not connected</span></div>
+  <svg class="a" style="left:470px;top:271px;color:#c6ced4" width="16" height="11" viewBox="0 0 16 11"><path d="M2 2l6 6 6-6"/></svg>
+  <div class="a" style="left:34px;top:239px;width:474px;height:76px"><select id="devices" aria-label="Select device"></select><span class="focus"></span></div>
+
+  <button id="primary" class="teal"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#link"/></svg>Pair on PC</button>
+  <button id="refresh"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M19 3v5h-5"/></svg>Refresh</button>
+  <button id="toggle" class="go"></button>
+
+  <!-- status and sound -->
+  <div class="card" style="left:34px;top:338px;width:956px;height:65px"></div>
+  <svg class="a" style="left:55px;top:359px;color:var(--teal)" width="24" height="24" viewBox="0 0 24 24"><use href="#speaker"/></svg>
+  <div class="a mid" id="message">Starting...</div>
+  <svg class="a" id="wave" style="left:642px;top:353px;stroke:none" width="118" height="34"></svg>
+  <svg class="a" style="left:787px;top:358px;color:#c6ced4" width="24" height="24" viewBox="0 0 24 24"><use href="#speaker"/></svg>
+  <input type="range" id="volume" min="0" max="100" value="50" aria-label="Switch volume" title="Changes only the Switch's sound" disabled>
+  <div class="a caption" style="left:642px;width:118px">Switch sound</div>
+  <div class="a caption" id="volumenote" style="left:823px;width:147px">Switch volume</div>
+
+  <!-- guide -->
+  <div class="card" id="guide">
+    <svg class="a" style="left:11px;top:19px;color:#c6ced4" width="23" height="23" viewBox="0 0 24 24"><path d="M14.500 6.500a4.500 4.500 0 0 1 6-4.200l-3 3 .8 2.900 2.900.8 3-3a4.500 4.500 0 0 1-6 5.700L9 21a2.100 2.100 0 0 1-3-3l9.300-9.200a4.500 4.500 0 0 1-.8-2.300z" transform="translate(-1.500 0)"/></svg>
+    <div class="a" style="left:56px;top:16px;font-size:19px;font-weight:600">First-Time Pairing Guide</div>
+    <div class="step" style="left:18px"><div class="num">1</div><p>On console: System Settings &gt; Bluetooth Audio &gt; Pair Device</p></div>
+    <div class="step" style="left:331px"><div class="num">2</div><p>Select <span id="name2"></span> on your console &amp; click 'Pair on PC' if prompted</p></div>
+    <div class="step" style="left:644px"><div class="num" style="color:var(--green)">3</div><p>Connection completes automa&shy;tically. Keep this utility open.</p></div>
+  </div>
+  <button id="chevron" aria-label="Show or hide the guide"><svg width="16" height="11" viewBox="0 0 16 11"><path d="M2 8l6-6 6 6"/></svg></button>
+
+  <div class="a" style="left:34px;top:578px;font-size:19px;font-weight:600">Troubleshooting &amp; Compatibility</div>
+  <button id="headphones" style="left:542px;top:571px;width:236px;height:41px;font-size:16px">
+    <svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 17v-4a8 8 0 0 1 16 0v4"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg>Show PC as Headphones</button>
+  <button id="undo" style="left:793px;top:571px;width:197px;height:41px;font-size:16px">
+    <svg width="19" height="19" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.500-5.800M5 3v5h5"/></svg>Undo / Reset Driver</button>
+
+  <footer>Unofficial community utility. Nintendo Switch&trade; is a trademark of Nintendo Co., Ltd. Not affiliated with or endorsed by Nintendo.</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+function fit() {
+  const s = Math.min(innerWidth / 1024, innerHeight / 671);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+// waveform bars
+const shape = [10,18,30,24,8,12,22,32,20,14,4,6,10,16,26,18,28,12,6];
+const bars = shape.map((h, i) => {
+  const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  r.setAttribute('x', 1 + i * 6.2); r.setAttribute('width', 3); r.setAttribute('rx', 1.5);
+  $('wave').appendChild(r);
+  return r;
+});
+function drawWave(level) {
+  const loud = level > 0.003 ? Math.min(1, Math.sqrt(level) * 1.3) : 0;
+  bars.forEach((r, i) => {
+    const h = loud ? Math.max(3, shape[i] * loud * (0.65 + Math.random() * 0.35)) : 3;
+    r.setAttribute('height', h); r.setAttribute('y', 17 - h / 2);
+    r.setAttribute('fill', loud && i < 10 ? '#2ec5d8' : '#66717a');
+  });
+}
+drawWave(0);
+
+const icon = (name) => `<svg width="20" height="20" viewBox="0 0 24 24"><use href="#${name}"/></svg>`;
+let lastDevices = '', lastAction = '', dragging = false;
+
+function render(s) {
+  const name = `'${s.pc}'`;
+  if ($('name2').textContent !== name) {
+    $('name').textContent = `PC Bluetooth Name: ${name}`;
+    $('name').style.fontSize = s.pc.length > 10 ? '16px' : '19px';
+    $('name2').textContent = name;
+  }
+  const pill = { connected:'CONNECTED • Audio Streaming', waiting:'WAITING • For Switch', idle:'DISCONNECTED' };
+  $('pill').textContent = pill[s.link]; $('pill').className = 'a mid ' + s.link;
+  $('link').className = 'a mid ' + s.link;
+  $('linktext').textContent = { connected:'Connected', waiting:'Waiting', idle:'Not connected' }[s.link];
+
+  const list = JSON.stringify(s.devices);
+  if (list !== lastDevices) {
+    lastDevices = list;
+    $('devices').replaceChildren(...s.devices.map(d => new Option(d, d)));
+  }
+  if (document.activeElement !== $('devices')) $('devices').value = s.selected;
+  $('device').textContent = s.selected || 'None paired';
+
+  const action = s.active ? 'Disconnect' : 'Connect';
+  if (action !== lastAction) {
+    lastAction = action;
+    $('toggle').innerHTML = icon(s.active ? 'unlink' : 'link') + action;
+    $('toggle').className = s.active ? 'stop' : 'go';
+  }
+  $('message').textContent = s.message;
+  $('message').classList.toggle('long', s.message.length > 55);
+
+  const v = $('volume');
+  v.disabled = s.volume === null;
+  $('volumenote').textContent = s.link === 'connected' && s.volume === null ? 'use Switch volume buttons' : 'Switch volume';
+  if (s.volume !== null && !dragging) { v.value = s.volume; v.style.setProperty('--v', s.volume + '%'); }
+  drawWave(s.level);
+}
+
+function start() {
+  const api = window.pywebview.api;
+  $('primary').onclick = () => api.pair();
+  $('refresh').onclick = () => api.refresh();
+  $('toggle').onclick = () => api.toggle();
+  $('headphones').onclick = () => api.change_type('on');
+  $('undo').onclick = () => api.change_type('off');
+  $('devices').onchange = e => { api.select(e.target.value); e.target.blur(); };
+  const v = $('volume');
+  v.oninput = () => { dragging = true; v.style.setProperty('--v', v.value + '%'); api.set_volume(+v.value); };
+  v.onchange = () => { dragging = false; };
+  const poll = async () => {
+    try { render(await api.get_state()); } finally { setTimeout(poll, 100); }
+  };
+  poll();
+}
+$('chevron').onclick = () => $('guide').classList.toggle('closed');
+addEventListener('pywebviewready', start);
+</script>
+</body>
+</html>

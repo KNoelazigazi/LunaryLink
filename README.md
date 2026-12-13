@@ -1,5 +1,5 @@
-LunaryLink - HOW TO USE
-============================
+LUNARYLINK - HOW TO USE
+=======================
 
 Hear your Nintendo Switch through your Windows PC over Bluetooth, so you can
 play and stay in a call with the same headphones.
@@ -18,10 +18,10 @@ WHAT YOU NEED (DEPENDENCIES)
   * A Nintendo Switch with system version 13.0.0 or newer
   * Python 3.11 or newer, from https://www.python.org/downloads/
   * Microsoft Edge WebView2 Runtime (already on most Windows 10/11 PCs)
-  * The files lunarylink.py AND lunarylink_wireless_ui.html, in the same folder
+  * The files lunarylink.py AND lunarylink_ui.html, in the same folder
   * These Python packages:
       pywebview   (draws the window)
-      pycaw       (sound meter and volume slider)
+      pycaw       (Switch sound meter and volume slider)
       winrt-runtime
       winrt-Windows.Foundation
       winrt-Windows.Foundation.Collections
@@ -44,7 +44,7 @@ START THE APP
 -------------
 In the same black window, type this and press Enter:
 
-py lunarylink_.py
+py lunarylink.py
 
 Keep the app open the whole time you want to hear your Switch.
 
@@ -58,9 +58,9 @@ CONNECT YOUR SWITCH
    No prompt? Click "Pair on PC" in the app and try again.
 5. The app connects by itself. When it says "Connected. Audio is streaming
    to PC." you are done.
-6. Set your headphones as the Windows default output. Use the Windows volume
-   mixer to balance the game against your call. The slider in the app changes
-   the volume of the whole PC, and the sound meter shows all PC sound.
+6. Set your headphones as the Windows default output. Use the slider in the
+   app to balance the game against your call. It changes only the Switch's
+   sound. If it is greyed out, use the volume buttons on the Switch.
 
 
 IF IT DOES NOT WORK
